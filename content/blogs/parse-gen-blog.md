@@ -1,8 +1,8 @@
 ---
-title: "ParseGen: Generating Rooms Like a Compiler"
+title: "How A Toddlers Game Inspired A Room Generator"
 date: 2026-11-12              # YYYY-MM-DD — newest posts appear first
 summary: >-
-  The Labyrinth Algorithm builds its levels out of hand-made room prefabs, but it doesn’t place them directly. It works in two passes. The first pass generates blueprints: marks in grid space that define where rooms will go, without any real geometry. The second pass is **ParseGen**, an algorithm inspired by recursive descent. It fits room shapes onto those blueprints, the same way a parser reads a stream of characters and decides which tokens they form. Each time a shape fits, a prefab with that footprint is spawned on top; those blueprints are no longer parsable, and a new set is chosen.
+  The Labyrinth Algorithm builds its levels out of hand-made room prefabs, but it doesn’t place them directly. It works in two passes. The first pass generates blueprints: marks in grid space that define where rooms will go, without any real geometry. The second pass is **Shape Matching**, an algorithm inspired by the children's shape sorting game. It fits room shapes onto those blueprints using a greedy recursive algorithm. Each time a shape fits, a prefab with that footprint is spawned on top; those blueprints are no longer parsable, and a new set is chosen.
 thumbnail: "/assets/images/labyrinth-images/parser_showcase.mp4"                 # image or short silent .mp4 loop — blank = placeholder
 poster: ""
 video: "/assets/images/labyrinth-images/parser_showcase.mp4"                     # optional media for the top of the post (.mp4 or YouTube URL); blank = thumbnail
@@ -24,7 +24,7 @@ links:
 
 The table shows the four stages that go into generating a full map. Most of the work happens in blueprinting, which fills the map area with blueprints. It’s driven by **Blueprint Operations**: small, self-contained steps that sit in a queue and run one after another, a bit like instructions in a tiny virtual machine \(see the main [project page](/projects/labyrinth-project/)\). Some operations are in charge of generating the layout, like Drunkard Walk, Delaunay Triangulation, and A* pathfinding. Others handle set operations such as union, intersection and difference. Branch and Jump let the queue loop and make decisions.
 
-A second pass parses every available blueprint using a process I call **ParseGen**. For each group of blueprints, it works out which room shapes fit that arrangement and in which rotation. The parser is based on recursive descent parsing, a top-down technique commonly used in compilers.
+A second pass parses every available blueprint using a process I call **Shape Matching**. For each group of blueprints, it works out which room shapes fit that arrangement and in which rotation. The matcher is based on a recursive algorithm that keeps trying to fit shapes with rules into a blueprint pattern.
 
 :::table {label="Stages" caption="The four stages of map generation. ParseGen runs last."}
 | Stage  | Module | Function |
@@ -32,14 +32,14 @@ A second pass parses every available blueprint using a process I call **ParseGen
 | Initialize | None | Seed the RNG and position each zone's bounds in the world.|
 | Load Operations | Blueprinting | Build the generation algorithm as a queue of operation nodes. Nothing runs yet. |
 | Execute Operations | Blueprinting | Drain the queue. Walks, triangulation, MST and pathfinding fill the blueprint grid. |
-| Parse and Generate Rooms | ParseGen | Fits room shapes onto the blueprints and spawn the prefabs. |
+| Match and Generate Rooms | Room Generation | Fits room shapes onto the blueprints and spawn the prefabs. |
 :::
 :::
 
 :::media-text {src="/assets/images/labyrinth-images/shapedata.png" side="right" alt="A room shape drawn as blue blueprint cells, with red cells marking its neighbor rules"}
 
-## Shapes Are the Grammar
-The footprints for rooms are called **Room Shapes**. A shape is the set of connected cells a room takes up, along with rules about which neighbouring cells must or must not hold a blueprint. The parser checks each group of blueprints against every shape the path allows, and any shape that fits the arrangement exactly becomes a candidate. One candidate is then picked using the weights set on the path, and a room is spawned from that shape’s list of room prefabs. It works a lot like a toddler’s shape-sorter toy: the blueprints are the holes, and the parser’s job is to find the pieces that drop in cleanly.
+## How Shapes Become Rooms
+The footprints for rooms are called **Room Shapes**. A shape is the set of connected cells a room will occupy, along with rules about which neighbouring cells must or must not hold a blueprint. The matcher checks each group of blueprints against every shape the path allows, and any shape that fits the arrangement exactly becomes a candidate. One candidate is then picked using the weights set on the path, and a room is spawned from that shape’s list of room prefabs. It works a lot like a toddler’s shape-sorter toy: the blueprints are the holes, and the parser’s job is to find the pieces that drop in cleanly.
 
 ### Shape Cell States
 Each shape is made of `cells`. Every cell sits at an offset from the shape’s origin and has a state that sets a rule for that position. The room’s own cells must land on blueprints, and the cells around it can require a blueprint, forbid one, or allow anything. Every shape needs at least one Blueprint cell, or it has nothing to place. Each path should also include a `1×1×1` shape. It fits any blueprint, so it acts as the base case that guarantees the parser can always finish.
@@ -83,12 +83,12 @@ A shape also says whether it may rotate. Room prefabs point at a shape, so many 
 
 ## The Descent
 
-:::media-text {src="/assets/images/labyrinth-images/parsegen-animation.mp4" side="left" alt="Animation of ParseGen walking a grid of blueprints and testing candidate shapes"}
+:::media-text {src="/assets/images/labyrinth-images/shape-matching-animation.mp4" side="left" alt="Animation of ParseGen walking a grid of blueprints and testing candidate shapes"}
 ### An Analogy
-Before the parser starts walking, it turns every shape into a pool of candidates, one for each way the shape could cover the starting blueprint. That means one candidate for every cell that could sit on that blueprint, and one for every allowed rotation. Think of it as a hiring process. Each blueprint the parser visits is another interview round, and every remaining candidate has to meet the requirements set by its shape’s cells and the blueprints around it. Candidates who fail are cut. A candidate who has covered every one of its room cells has passed every round and makes the shortlist. When the interviews are done, there’s usually more than one candidate on the shortlist. The parser picks one shape using the weights set on the path, then picks a candidate of that shape at random. It’s a little unfair, but so is real hiring. If a branch of the walk runs out of candidates, that branch simply ends. This is the recursion’s base case, and anyone already on the shortlist stays there. That’s why the 1×1×1 shape matters: it passes the first round on any blueprint, so the shortlist is never empty.
+Before the matcher starts walking, it turns every shape into a pool of candidates, one for each way the shape could cover the starting blueprint. That means one candidate for every cell that could sit on that blueprint, and one for every allowed rotation. Think of it as a hiring process. Each blueprint the parser visits is another interview round, and every remaining candidate has to meet the requirements set by its shape’s cells and the blueprints around it. Candidates who fail are cut. A candidate who has covered every one of its room cells has passed every round and makes the shortlist. When the interviews are done, there’s usually more than one candidate on the shortlist. The parser picks one shape using the weights set on the path, then picks a candidate of that shape at random. It’s a little unfair, but so is real hiring. If a branch of the walk runs out of candidates, that branch simply ends. This is the recursion’s base case, and anyone already on the shortlist stays there. That’s why the 1×1×1 shape matters: it passes the first round on any blueprint, so the shortlist is never empty.
 :::
 
-For one base blueprint, ParseGen first builds a candidate for every combination of shape, anchor and rotation. A 2×2 big room that can't rotate gives four candidates, one per cell. A hall that can rotate gives eight.
+For one base blueprint, Shape Matching first builds a candidate for every combination of shape, anchor and rotation. A 2×2 big room that can't rotate gives four candidates, one per cell. A hall that can rotate gives eight.
 
 Why are there so many candidates for one shape? A simple 1x2 shape can have up to 8 different candidates because of the number of possible anchors and rotations it has. Take $a$ to be the number of anchors a room can have. An anchor is a `Blueprint` shape cell that can act as the origin point for the room to possibly spawn on. The anchor is the shape cell that sits on the base blueprint. Take $r$ to be the number of possible rotations an anchor can have. When fitting a shape to a pattern, we don't want to limit its orientation to just one rotation; a room can have **4 possible rotations** (each along a cardinal axis). So the total number of candidates is:
 :::callout
@@ -100,7 +100,7 @@ where $a$ is the number of anchors and $r$ is the number of rotations.
 Then it walks. At each blueprint it visits, every surviving candidate gets asked two things: which of your cells lands on this blueprint, and do that cell's neighbour rules match the real neighbours? Candidates that fail are dropped from this branch. Candidates that pass record the cell as covered, and once a candidate has covered every one of its room cells, it's accepted. The parser then steps into each available neighbour it hasn't already visited on this branch, handing along only the survivors.
 
 ```csharp label="Blueprint Parser"
-public void ParseBlueprints(Blueprint current, List<ShapeCandidate> candidates, HashSet<Blueprint> visited)
+public void MatchFrom(Blueprint current, List<ShapeCandidate> candidates, HashSet<Blueprint> visited)
 {
     // Only unclaimed blueprints can be parsed, and an empty list ends the branch
     if (!current.Available || candidates.Count <= 0)
@@ -133,8 +133,8 @@ public void ParseBlueprints(Blueprint current, List<ShapeCandidate> candidates, 
 
     // Descend into every available neighbour not yet visited on this branch
     foreach (var dir in k_directions)
-        if (ParserPeek(current, dir, out Blueprint neighbour) && !seen.Contains(neighbour))
-            ParseBlueprints(neighbour, next, seen);
+        if (PeekNeighbor(current, dir, out Blueprint neighbour) && !seen.Contains(neighbour))
+            MatchFrom(neighbour, next, seen);
 }
 ```
 
