@@ -14,7 +14,7 @@ description: >-
 overview: |
   A procedural dungeon generation algorithm built in Unity/C# with the purpose of creating and linking seamlessly connected, thematically distinct areas into one contiguous map without teleporting or loading screens.
 
-  Most techniques used in the algorithm are fairly well known within the proc-gen community except for one feature. I first occupy grid space with marks I call **"Blueprints"** and then parse them later to create rooms of varying shape and size. This provides some variability to what can spawn between critical rooms, something I haven't seen in many roguelike games that use similar techniques.
+  Most techniques used in the algorithm are fairly well known within the proc-gen community except for one feature. I first occupy grid space with marks I call **"Blueprints"** and then parse them against shapes to create rooms of varying shape and size. This provides some variability to what can spawn between critical rooms, something I haven't seen in many roguelike games that use similar techniques.
 
   The algorithm was made in Unity 3D but can be rewritten to work in any game engine.
 
@@ -30,7 +30,7 @@ engine: Unity 6
 platforms:
   - PC
 relatedBlogs:        # blog file names (without .md), shown under the metrics in the Overview; leave empty to hide
-  - parse-gen-blog
+  - room-sieving-blog
 
 featuresComment: "// Systems that I've contributed to"
 features:
@@ -60,7 +60,7 @@ features:
       }
       ```
 
-      To prevent blueprints from spawning on top of other blueprints, a Dictionary is used. A C# dictionary has O(1) lookup time, cannot contain duplicates, and can allocate space dynamically. To prevent rooms from spawning on top of each other, blueprints house a flag called `Available` that tells the room parser whether or not to include the blueprint in its check. Finally, `EntryPointFlags` tell the room which doorways it needs to open. These flags are determined during the blueprint pass of the algorithm.
+      To prevent blueprints from spawning on top of other blueprints, a Dictionary is used. A C# dictionary has O(1) lookup time, cannot contain duplicates, and can allocate space dynamically. To prevent rooms from spawning on top of each other, blueprints house a flag called `Available` that tells the room matcher whether or not to include the blueprint in its check. Finally, `EntryPointFlags` tell the room which doorways it needs to open. These flags are determined during the blueprint pass of the algorithm.
 
       **Blueprint Operations** are individual instruction-set style units of execution that can generate Blueprints in a specific pattern. This not only fosters a more organic, tailored dungeon but also makes the generation easy to debug by stepping through each operation one by one.
 
@@ -303,7 +303,7 @@ features:
     size: sub
     media: ""
     body: |
-      Unique rooms are rooms determined by their zone before runtime; the blueprints generated in place of these rooms *are not* to be included later in the room parsing procedure. These are most likely necessary rooms whose blueprint shape would be difficult or impossible to parse later.
+      Unique rooms are rooms determined by their zone before runtime; the blueprints generated in place of these rooms *are not* to be included later in the room parsing procedure. These are most likely necessary rooms whose blueprint shape would be difficult or impossible to matcher later.
 
       These rooms can either be fixed (placed in a set position) or bounded (placed randomly within set bounds). Both cases have their respective blueprint operations. The blueprints generated from this operation can later be used as points for the Delaunay and A* operations.
 
@@ -333,24 +333,24 @@ features:
     body: |
       A major problem I faced was dealing with degenerate tetrahedra, which can occur when all four points are coplanar (the determinant is 0, which breaks the triangulation logic). I needed to ensure that at least one blueprint point used in a tetrahedron exists on a different floor than the other three to prevent this from happening. When a zone is completely flat (one floor), I can just use 2D Delaunay to connect the blueprints instead.
 
-  - title: ParseGen (Blueprint Parsing)
-    tabText: ParseGen
+  - title: Room Sieving
+    tabText: Room Sieving
     size: big
     significance: important
     media: /assets/images/labyrinth-images/parser_thumbnail.mp4
     body: |
-      The final pass of the algorithm parses all available blueprints using a process I call **ParseGen**. The parsing determines what rooms can be generated from an orientation and pattern of blueprints. The parsing system is based on a top-down recursive technique commonly used in compilers called **Recursive Descent Parsing**. 
+      The final pass of the algorithm parses all available blueprints using a process I call **Room Sieving**. An algorithm that determines what rooms can be generated from an orientation and pattern of blueprints like a sieve separates one material from another. The system is based on a top-down recursive technique, WFC, and shape sorting.
 
       ### Shape Data
-      `ShapeData` is an object that essentially functions as a token for parsing. Generated blueprint cells are checked against each possible shape; the shapes that fit the blueprint structure perfectly are chosen to be generated. By generate I mean spawning the rooms that the shapes represent, each shape having a respective list of rooms. You can think of this method as similar to the old "Fitting Shapes In Their Correct Holes" game that toddlers play.
+      **ShapeData** is an object that stores particular rules about a situation in which a room can spawn. Generated blueprint cells are checked against each possible shape; the shapes that fit the blueprint structure perfectly are chosen to be generated. By generate I mean spawning the rooms that the shapes represent, each shape having a respective list of rooms. You can think of this method as similar to the old shape sorting game that toddlers play but with a few extra steps.
 
-  - title: Recursive Descent
+  - title: Candidate Selection
     size: sub
     media: ""
     body: |
-      A base blueprint is chosen for the algorithm to parse, usually the next available blueprint in a path. From this, `candidates` are chosen from ShapeData cells that are considered to be contenders to fit in that blueprint position. For a candidate to be a contender, its blueprint configuration needs to match the base blueprint's configuration. These are defined by the other cells surrounding it. All 6 directions are checked; a 'Don't Care' config means we do not need to worry about whether there is or isn't a blueprint in a certain direction, a 'Blueprint' config means there needs to be a blueprint in that direction or it will not succeed, and a 'No Blueprint' config means there must not be a blueprint in that direction.
+      A base blueprint is chosen as a starting point before sieving, usually the next available blueprint in a path. From this, **candidates** are chosen from ShapeData cells that are considered to be contenders to fit in that blueprint position. For a candidate to be a contender, its blueprint configuration needs to match the base blueprint's configuration. These are defined by the other cells surrounding it. All 6 directions are checked; a `DontCare` config means we do not need to worry about whether there is or isn't a blueprint in a certain direction, a `Blueprint` config means there needs to be a blueprint in that direction or it will not succeed, and a `NoBlueprint` config means there must not be a blueprint in that direction.
 
-      ```csharp label="ShapeCandidate"
+      ```csharp label="RoomSiever.cs"
       public class ShapeCandidate
         {
             // Candidate Properties
@@ -401,10 +401,10 @@ features:
 
       Candidates that succeed are taken to the next round; this is where the recursion comes in. The base blueprint for the next round depends on whether or not a blueprint exists in a certain direction from the blueprint of the current function call. If there is, we parse it, bringing the candidates that passed into the next iteration. From this, the configuration matching process begins again but now fitting against the new base blueprint.
 
-      If a candidate fits the blueprint orientation perfectly, it is flagged as `accepted` and goes into a list. Once all candidates are exhausted, parsing terminates and a shape and room are picked from the accepted list.
+      If a candidate fits the blueprint orientation perfectly, it is flagged as `accepted` and goes into a list. Once all candidates are exhausted, parsing terminates and a shape and room are picked from the accepted list. The accepted list is the result of the sieve.
 
-        ```csharp label="ParseBlueprints"
-        public void ParseBlueprints(Blueprint currentBlueprint, List<ShapeCandidate> candidates, HashSet<Blueprint> visited)
+        ```csharp label="RoomSiever.cs"
+        public void MatchFrom(Blueprint currentBlueprint, List<ShapeCandidate> candidates, HashSet<Blueprint> visited)
         {
             // Base case; no viable shapes to check for next blueprint
             if (candidates.Count <= 0)
@@ -454,21 +454,21 @@ features:
             foreach (var direction in k_directions)
             {
                 // Blueprint needs to exist and be available to walk into
-                if (!ParserPeek(currentBlueprint, direction, out Blueprint found))
+                if (!PeekNeighbor(currentBlueprint, direction, out Blueprint found))
                     continue;
 
                 // Already checked blueprint in this direction so don't parse
                 if (visitedBlueprintDictionary.Contains(found))
                     continue;
 
-                // Parse the neighbour with the shapes that are still viable
-                ParseBlueprints(found, nextRoundCandidates, visitedBlueprintDictionary);
+                // Check the neighbour with the shapes that are still viable
+                MatchFrom(found, nextRoundCandidates, visitedBlueprintDictionary);
             }
         }
 
         ...
 
-        private bool ParserPeek(Blueprint blueprint, Vector3Int position, out Blueprint found)
+        private bool PeekNeighbor(Blueprint blueprint, Vector3Int position, out Blueprint found)
         {
             if (_blueprintDictionary.TryGetValue(blueprint.Position + position, out found))
             {
@@ -502,7 +502,7 @@ features:
 
       A separate class `RoomRotationExtensions` handles the actual rotation of each candidate cell by simply returning the rotation requested. The inverse matrix is used to map the offsets used to rotate a candidate back to its original shape orientation.
 
-      ```csharp label="RoomRotationExtensions"
+      ```csharp label="RoomRotationExtensions.cs"
       public static class RoomRotationExtensions
       {
           public static Math.Matrix3x3Int ToMatrix(this RoomRotation rotation)

@@ -1003,7 +1003,6 @@
 .generic-body__content > blockquote,
 .generic-body__content > h3,
 .generic-body__content > h4 {
-  max-width: 1023px;
   font-size: var(--fs-body-lg);
   line-height: 1.6;
 }
