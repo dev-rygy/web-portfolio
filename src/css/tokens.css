@@ -62,7 +62,7 @@
 
   /* ---- Layout -------------------------------------------------------- */
   --content-max: 1760px;                        /* 1920 frame minus 80px gutters */
-  --gutter: clamp(1.25rem, 4.17vw, 5rem);       /* 80px at 1920 */
+  --gutter: max(1.25rem, 6.25vw);               /* 6.25% of the window, never under 20px */
   --header-height: 90px;
   --section-gap: 20px;
 

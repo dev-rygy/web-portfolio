@@ -100,7 +100,6 @@
   --status-color: var(--status-awaiting);
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   padding: 2px 10px;
   background: var(--color-card);
   border: 1px solid var(--status-color);
@@ -122,13 +121,6 @@
 
 .status-chip--awaiting {
   --status-color: var(--status-awaiting);
-}
-
-.status-chip__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--status-color);
 }
 
 /* ---- Section Heading ----------------------------------------------------- */
@@ -249,7 +241,6 @@
   min-height: 450px;
   padding: 24px;
   background: var(--color-card);
-  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base);

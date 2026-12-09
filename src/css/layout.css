@@ -36,8 +36,10 @@
    Header — Figma "Page Header" (53:509)
    -------------------------------------------------------------------------- */
 
+/* Sticks to the top of the viewport as the page scrolls. */
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 20;
   background: var(--color-surface);
   border-block: 2px solid var(--color-surface);
@@ -109,7 +111,7 @@
   white-space: nowrap;
 }
 
-/* Motion graphic: the looping clip clipped to the Figma parallelogram, with a noise overlay */
+/* Motion graphic: the looping clip clipped to the Figma parallelogram */
 .site-header__graphic {
   position: relative;
   width: 100%;
@@ -119,23 +121,12 @@
   background: var(--color-media-bg);
 }
 
-.site-header__video,
-.site-header__noise {
+.site-header__video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.site-header__video {
   object-fit: cover;
-}
-
-.site-header__noise {
-  mix-blend-mode: screen;
-  opacity: 0.35;
-  pointer-events: none;
-  image-rendering: pixelated;
 }
 
 /* Nav — Figma "Nav Link" (Idle / Active) */
@@ -211,7 +202,7 @@
     height: 44px;
     padding: 10px;
     background: transparent;
-    border: 1px solid var(--color-line);
+    border: 0;
     border-radius: var(--radius-button);
   }
 

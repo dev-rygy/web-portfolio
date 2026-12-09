@@ -41,7 +41,7 @@ export const STATUSES = {
 /** Status Chip — Figma "Status Chip". */
 export function statusChip(status) {
   if (!status || !STATUSES[status]) return '';
-  return html`<span class="status-chip status-chip--${status}"><span class="status-chip__dot" aria-hidden="true"></span>${STATUSES[status]}</span>`;
+  return html`<span class="status-chip status-chip--${status}">${STATUSES[status]}</span>`;
 }
 
 /** Section Heading — green heading with an 80px underline. Pass {html:true} when text is already HTML. */
@@ -104,7 +104,7 @@ export function media({ src, alt = '', poster, autoplay = false, controls = fals
  * Metric Pane — label plus columns of titled values.
  * groups: [{ title, items: [{ text, href }] }]
  */
-export function metricPane({ label = '// METRICS', groups = [] }) {
+export function metricPane({ label = 'METRICS', groups = [] }) {
   const visible = groups.filter((g) => g.items?.length);
   if (!visible.length) return '';
   return html`<div class="metric-pane">
@@ -134,7 +134,7 @@ export function codeBlock({ code, lang, label, caption, maxLines = CODE_BLOCK_MA
   return html`<figure class="${cx('code-block', scroll && 'code-block--scroll')}"${lang ? raw(` data-lang="${escapeHtml(lang)}"`) : ''}${
     scroll ? raw(` style="--code-max-lines: ${Number(maxLines)}"`) : ''
   }>
-  <figcaption class="code-block__label">// ${label || (lang ? `${lang.toUpperCase()}` : 'CODE BLOCK')}</figcaption>
+  <figcaption class="code-block__label">${label || (lang ? `${lang.toUpperCase()}` : 'CODE BLOCK')}</figcaption>
   <pre${scroll ? raw(' tabindex="0"') : ''}><code class="hljs">${raw(code)}</code></pre>
   ${caption ? html`<p class="code-block__caption">${caption}</p>` : ''}
 </figure>`;
@@ -143,7 +143,7 @@ export function codeBlock({ code, lang, label, caption, maxLines = CODE_BLOCK_MA
 /** Table Block — the Code Block's frame around a table. `table` must already be rendered `<table>` HTML. */
 export function tableBlock({ table, label, caption }) {
   return html`<figure class="table-block">
-  <figcaption class="table-block__label">// ${label || 'TABLE'}</figcaption>
+  <figcaption class="table-block__label">${label || 'TABLE'}</figcaption>
   <div class="table-block__scroll">${raw(table)}</div>
   ${caption ? html`<p class="table-block__caption">${caption}</p>` : ''}
 </figure>`;
@@ -169,13 +169,13 @@ export function nextPrev({ prev, next, noun = 'TOPIC' }) {
   <div class="container next-prev__inner">
     ${prev
       ? html`<div class="next-prev__item next-prev__item--prev">
-      <span class="next-prev__label">// ${prev.title}</span>
+      <span class="next-prev__label">${prev.title}</span>
       ${button({ label: `← PREV ${noun}`, href: prev.href, variant: 'light', attrs: `title="${escapeHtml(prev.title)}"` })}
     </div>`
       : html`<span></span>`}
     ${next
       ? html`<div class="next-prev__item next-prev__item--next">
-      <span class="next-prev__label">// ${next.title}</span>
+      <span class="next-prev__label">${next.title}</span>
       ${button({ label: `NEXT ${noun} →`, href: next.href, variant: 'primary', attrs: `title="${escapeHtml(next.title)}"` })}
     </div>`
       : ''}

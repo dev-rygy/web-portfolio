@@ -1,4 +1,4 @@
-// Header: typewriter name (once per visit) + blinking cursor + animated noise over the motion graphic.
+// Header: typewriter name (once per visit) + blinking cursor; pauses the motion graphic for reduced motion.
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,45 +41,6 @@
     startBlinking();
   }
 
-  // ---- Multi-colored noise overlay -----------------------------------------
+  // ---- Motion graphic --------------------------------------------------------
   if (reduceMotion) document.querySelector('.site-header__video')?.pause();
-
-  const canvas = document.querySelector('.site-header__noise');
-  const ctx = canvas?.getContext('2d');
-  if (!ctx) return;
-
-  const { width, height } = canvas;
-  const image = ctx.createImageData(width, height);
-  const data = image.data;
-
-  const drawNoise = () => {
-    for (let p = 0; p < data.length; p += 4) {
-      data[p] = Math.random() * 255;
-      data[p + 1] = Math.random() * 255;
-      data[p + 2] = Math.random() * 255;
-      data[p + 3] = Math.random() * 120;
-    }
-    ctx.putImageData(image, 0, 0);
-  };
-
-  drawNoise();
-  if (reduceMotion) return;
-
-  // ~12 fps is plenty for film-grain style noise and keeps CPU use low.
-  let last = 0;
-  let running = true;
-  const loop = (time) => {
-    if (!running) return;
-    if (time - last > 80) {
-      drawNoise();
-      last = time;
-    }
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-
-  document.addEventListener('visibilitychange', () => {
-    running = !document.hidden;
-    if (running) requestAnimationFrame(loop);
-  });
 })();

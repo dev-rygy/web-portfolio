@@ -34,7 +34,7 @@ engine: Unity
 platforms:
   - PC
 
-featuresComment: "// Systems that I've contributed to"
+featuresComment: "Systems that I've contributed to"
 features:
   - title: Steam Lobbies & Invites
     tabText: Peer-To-Peer Multiplayer

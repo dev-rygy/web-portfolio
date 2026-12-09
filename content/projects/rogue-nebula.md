@@ -31,7 +31,7 @@ engine: Unity
 platforms:
   - Web
 
-featuresComment: "// Systems that I've created and contributed to"
+featuresComment: "Systems that I've created and contributed to"
 features:
   - title: Wave System
     size: big

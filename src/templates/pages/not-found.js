@@ -6,7 +6,7 @@ import { button } from '../components/ui.js';
 export function notFoundPage() {
   return html`<section class="not-found">
   <div class="container not-found__inner">
-    <p class="not-found__code">// ERROR 404</p>
+    <p class="not-found__code">ERROR 404</p>
     <h1 class="hero__title">This page doesn't exist (anymore).</h1>
     <p class="hero__text">The site was recently redesigned, so older links may point somewhere that moved. Try one of these instead:</p>
     <div class="button-row">

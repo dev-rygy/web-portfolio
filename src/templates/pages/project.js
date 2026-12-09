@@ -7,7 +7,7 @@ import { linkList, media, metricPane, nextPrev, sectionHeading, titleBar } from 
 
 function projectMetrics(project) {
   return metricPane({
-    label: '// METRICS',
+    label: 'METRICS',
     groups: [
       { title: 'Links', items: linkList(project.links).map((l) => ({ text: l.label, href: l.url })) },
       { title: 'Engine', items: project.engine ? [{ text: project.engine }] : [] },
@@ -22,7 +22,7 @@ function relatedBlogs(project, blogs) {
   const related = (project.relatedBlogs ?? []).map((slug) => blogs.find((b) => b.slug === slug)).filter(Boolean);
   if (!related.length) return '';
   return html`<div class="related">
-  <p class="related__label">// Related Blogs</p>
+  <p class="related__label">Related Blogs</p>
   <div class="card-grid card-grid--4">${related.map(blogCard)}</div>
 </div>`;
 }
@@ -125,7 +125,7 @@ function subFeatures(subs) {
   );
 }
 
-const DEFAULT_FEATURES_COMMENT = "// Systems that I've contributed to";
+const DEFAULT_FEATURES_COMMENT = "Systems that I've contributed to";
 
 /** Small comment under the "Technical Features" heading — `featuresComment` in the frontmatter; "" hides it. */
 function featuresHeading(project) {

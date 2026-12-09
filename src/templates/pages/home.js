@@ -105,7 +105,7 @@ function toolsetSection(toolset) {
       <div class="toolset__groups">
         ${toolset.groups.map(
           (group) => html`<div class="toolset__group">
-          <p class="toolset__label">// ${group.label}</p>
+          <p class="toolset__label">${group.label}</p>
           <div class="chip-list">${group.items.map((item) => chip(item, 'tool'))}</div>
         </div>`,
         )}

@@ -141,7 +141,7 @@ export function elementsPage({ site, projects, blogs }) {
         '.prose',
         html`<div class="prose"><p>Body text at 18px with 1.6 line height. <strong>Bold</strong>, <em>italic</em>, <a href="#">link</a> and <code>inline code</code>.</p></div>`,
       ),
-      item('Label text', '.metric-pane__label / .toolset__label', html`<p class="toolset__label">// LABEL TEXT</p>`),
+      item('Label text', '.metric-pane__label / .toolset__label', html`<p class="toolset__label">LABEL TEXT</p>`),
     )}
 
     ${group(
@@ -195,7 +195,7 @@ export function elementsPage({ site, projects, blogs }) {
         'Metric Pane',
         '.metric-pane',
         metricPane({
-          label: '// METRICS',
+          label: 'METRICS',
           groups: [
             { title: 'Links', items: [{ text: 'GitHub', href: '#' }, { text: 'Steam', href: '#' }, { text: 'Itch', href: '#' }] },
             { title: 'Engine', items: [{ text: 'Unity 6' }] },

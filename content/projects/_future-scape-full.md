@@ -34,7 +34,7 @@ engine: Unity (XR Interaction Toolkit)
 platforms:
   - VR, PC, WebGL
 
-featuresComment: "// Systems that I've contributed to"
+featuresComment: "Systems that I've contributed to"
 features:
   - title: Pharmacy Minigame
     size: big

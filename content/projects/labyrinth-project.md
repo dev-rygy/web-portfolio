@@ -32,7 +32,7 @@ platforms:
 relatedBlogs:        # blog file names (without .md), shown under the metrics in the Overview; leave empty to hide
   - room-sieving-blog
 
-featuresComment: "// Systems that I've contributed to"
+featuresComment: "Systems that I've contributed to"
 features:
   - title: Blueprints
     size: big
@@ -91,7 +91,6 @@ features:
 
               _context = context;
           }
-
           ...
       }
       ```
