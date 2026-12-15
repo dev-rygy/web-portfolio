@@ -1,8 +1,8 @@
 ---
-title: "Room Sieving: How A Toddlers Game Inspired A Room Generator"
+title: "Using polyomino decomposition to generate rooms in my procedural generator"
 date: 2026-11-12              # YYYY-MM-DD — newest posts appear first
 summary: >-
-  The Labyrinth Algorithm builds its levels out of hand-made room prefabs, but it doesn’t place them directly. It works in two passes. The first pass generates blueprints: marks in grid space that define where rooms will go, without any real geometry. The second pass is **Room Sieving**, an algorithm inspired by the children's game, "Shape Sorting". It fits room shapes onto a set of blueprints using a greedy recursive algorithm. Each time a shape fits, a prefab with that footprint is spawned on top; those blueprints are no longer parsable, and the next avialable blueprint is choosen as the base for the next iteration.
+  The Labyrinth Algorithm builds its levels out of hand-made room prefabs, but it doesn’t place them directly. It works in two passes. The first pass generates blueprints: marks in grid space that define where rooms will go, without any real geometry. The second pass is **Room Sieving**, decomposes blueprint patterns in the greater polyomino using a greedy recursive algorithm. Each time a shape fits, a prefab with that footprint is spawned on top; those blueprints are no longer parsable, and the next available blueprint is chosen as the base for the next iteration.
 thumbnail: "/assets/images/labyrinth-images/parser_showcase.mp4"                 # image or short silent .mp4 loop — blank = placeholder
 poster: ""
 video: "/assets/images/labyrinth-images/parser_showcase.mp4"                     # optional media for the top of the post (.mp4 or YouTube URL); blank = thumbnail
@@ -16,15 +16,15 @@ links:
 ## Blueprint Pass
 
 :::media-text {src="/assets/images/labyrinth-images/labyrinth_slide_3.png" side="left" alt="Blueprints placed in a zone."}
-**"Blueprints"** are `1x1x1` unit grid cells that mark out space inside a zone. They’re created from **Blueprint Operations**, which is where most of the planning happens. When those operations finish, the zone is laid out as a network of connected corridors. No blueprint is disconnected from the overall conglomerate and each of them is connected by a unique flag that records which sides open into a neighboring blueprint.
+**"Blueprints"** are `1x1x1` unit grid cells that mark out space inside a zone. They’re created from **Blueprint Operations**, which is where most of the planning happens. When those operations finish, the zone is laid out as a network of connected corridors. No blueprint is disconnected from the greater polyomino and each of them is connected by a unique flag that records which sides open into a neighboring blueprint.
 :::
 
 :::text-code
 ### Generation in 4 stages
 
-The table shows the four stages that go into generating a full map. Most of the work happens in blueprinting, which fills the map area with blueprints. It’s driven by **Blueprint Operations**: small, self-contained steps that sit in a queue and run one after another, a bit like instructions in a tiny virtual machine \(see the main [project page](/projects/labyrinth-project/)\). Some operations are in charge of generating the layout, like Drunkard Walk, Delaunay Triangulation, and A* pathfinding. Others handle set operations such as union, intersection and difference. Branch and Jump let the queue loop and make decisions.
+The table shows the four stages that go into generating a full map. Most of the work happens in blueprinting, which creates the greater polyomino, or the whole set of connected blueprints in a zone. It’s driven by **Blueprint Operations**: small, self-contained steps that sit in a queue and run one after another, a bit like instructions in a tiny virtual machine \(see the main [project page](/projects/labyrinth-project/)\). Some operations are in charge of generating the layout, like Drunkard Walk, Delaunay Triangulation, and A* pathfinding. Others handle set operations such as union, intersection and difference. Branch and Jump let the queue loop and make decisions.
 
-A second pass steps over every available blueprint using a process I call **Room Sieving**. For each group of blueprints, it matches shapes that fit their orientation and rotation. The matching is based on a recursive elimination algorithm explained below. 
+A second pass steps over every available blueprint using a process I call **Room Sieving**. For each group of blueprints, it matches shapes to lesser polyominoes (small patches of blueprints) that fit their orientation and rotation. The matching is based on a recursive elimination algorithm explained below. 
 
 :::table {label="Stages" caption="The four stages of map generation. Shape Matching runs last."}
 | Stage  | Module | Function |
@@ -32,17 +32,17 @@ A second pass steps over every available blueprint using a process I call **Room
 | Initialize | None | Seed the RNG and position each zone's bounds in the world.|
 | Load Operations | Blueprinting | Build the generation algorithm as a queue of operation nodes. Nothing runs yet. |
 | Execute Operations | Blueprinting | Drain the queue. Walks, triangulation, MST and pathfinding fill the blueprint grid. |
-| Match and Generate Rooms | Room Sieving | Fits room shapes onto the blueprints and spawn the prefabs. |
+| Match and Generate Rooms | Room Sieving | Fits room shapes onto the blueprints and spawns the prefabs. |
 :::
 :::
 
 :::media-text {src="/assets/images/labyrinth-images/shapedata.png" side="right" alt="A room shape drawn as blue blueprint cells, with red cells marking its neighbor rules"}
 
 ## How Shapes Become Rooms
-The footprints for rooms are called **Room Shapes**. A shape is the set of connected cells a room will occupy, along with rules about which neighbouring cells must or must not hold a blueprint. The siever checks each group of blueprints against every shape the path allows, and any shape that fits the arrangement exactly becomes a candidate. One candidate is then picked using the weights set on the path, and a room is spawned from that shape’s list of room prefabs. It works a lot like a toddler’s shape-sorter toy: the blueprints are the holes, and the matcher’s job is to find the pieces that drop in cleanly.
+The footprints for rooms are called **Room Shapes**. A shape is the set of connected cells a room will occupy, along with rules about which neighboring cells must or must not hold a blueprint. The siever decomposes a paths blueprints into pieces from its shape set. It checks each group of blueprints against every shape the path allows, and any shape that fits the arrangement exactly becomes a candidate. One candidate is then picked using the weights set on the path, and a room is spawned from that shape’s list of room prefabs. It works a lot like a toddler’s shape-sorter toy: the blueprints are the holes, and the matcher’s job is to find the pieces that drop in cleanly.
 
 ### Shape Cell States
-Each shape is made of `cells`. Every cell sits at an offset from the shape’s origin and has a state that sets a rule for that position. The room’s own cells must land on blueprints, and the cells around it can require a blueprint, forbid one, or allow anything. Every shape needs at least one Blueprint cell, or it has nothing to place. Each path should also include a `1×1×1` shape. It fits any blueprint, so it acts as the base case that guarantees a match will always be found.
+Each shape is made of `cells`. Every cell sits at an offset from the shape’s origin and has a state that sets a rule for that position. The room’s own cells must land on blueprints, and the cells around it can require a blueprint, forbid one, or allow anything. Every shape needs at least one Blueprint cell, or it has nothing to place. If a shape has more than one Blueprint cell, they must share edges to form a proper polyomino. The matcher walks from cell to cell, so it can never reach one that's cut off. Each path should also include a `1×1×1` shape, a monomino. Any polyomino can be broken down into monominoes, which is why it always works as a fallback.
 :::
 
 :::table {label="Shape Cell States" caption="These are the four states a shape cell can be in."}
@@ -88,16 +88,16 @@ A shape also says whether it may rotate. Room prefabs point at a shape, so many 
 Before the matcher starts walking, it turns every shape into a pool of candidates, one for each way the shape could cover the starting blueprint. That means one candidate for every cell that could sit on that blueprint, and one for every allowed rotation. Think of it as a hiring process. Each blueprint the matcher visits is another interview round, and every remaining candidate has to meet the requirements set by its shape’s cells and the blueprints around it. Candidates who fail are cut. A candidate who has covered every one of its room cells has passed every round and makes the shortlist. When the interviews are done, there’s usually more than one candidate on the shortlist. The matcher picks one shape using the weights set on the path, then picks a candidate of that shape at random. It’s a little unfair, but so is real hiring. If a branch of the walk runs out of candidates, that branch simply ends. This is the recursion’s base case, and anyone already on the shortlist stays there. That’s why the 1×1×1 shape matters: it passes the first round on any blueprint, so the shortlist is never empty.
 :::
 
-For one base blueprint, Shape Matching first builds a candidate for every combination of shape, anchor and rotation. A 2×2 big room that can't rotate gives four candidates, one per cell. A hall that can rotate gives eight.
+For one base blueprint, Shape Matching first builds a candidate for every combination of shape, anchor and rotation. A 2×2 room that can't rotate gives four candidates, one per cell. However, a 2x2 that can rotate gives 16, 4 cells times 4 rotations.
 
-Why are there so many candidates for one shape? A simple 1x2 shape can have up to 8 different candidates because of the number of possible anchors and rotations it has. Take $a$ to be the number of anchors a room can have. An anchor is a `Blueprint` shape cell that can act as the origin point for the room to possibly spawn on. The anchor is the shape cell that sits on the base blueprint. Take $r$ to be the number of possible rotations an anchor can have. When fitting a shape to a pattern, we don't want to limit its orientation to just one rotation; a room can have **4 possible rotations** (each along a cardinal axis). So the total number of candidates is:
+ Take $a$ to be the number of anchors a room can have. An anchor is a cell in a shape whose state is `Blueprint` and acts as a possible origin point for the room to spawn on. The anchor will ultimately sit on the base blueprint if chosen. Take $r$ to be the number of possible rotations an anchor can have. When fitting a shape to a lesser polyomino, we don't want to limit its orientation to just one rotation; a room can have **4 possible rotations** (each along a cardinal axis). So the total number of candidates is:
 :::callout
 $$
 \text{shape candidates} = a \times r
 $$
 where $a$ is the number of anchors and $r$ is the number of rotations.
 :::
-Then it walks. At each blueprint it visits, every surviving candidate gets asked two things: which of your cells lands on this blueprint, and do that cell's neighbour rules match the real neighbours? Candidates that fail are dropped from this branch. Candidates that pass record the cell as covered, and once a candidate has covered every one of its room cells, it's accepted. The matcher then steps into each available neighbour it hasn't already visited on this branch, handing along only the survivors.
+Then it walks. At each blueprint it visits, every surviving candidate gets asked two things: which of your cells lands on this blueprint, and do that cell's neighbor rules match the real neighbors? Candidates that fail are dropped from this branch. Candidates that pass record the cell as covered, and once a candidate has covered every one of its room cells, it's accepted. The matcher then steps into each available neighbor it hasn't already visited on this branch, handing along only the survivors.
 
 ```csharp label="Shape Matcher"
 public void MatchFrom(Blueprint current, List<ShapeCandidate> candidates, HashSet<Blueprint> visited)
@@ -131,10 +131,10 @@ public void MatchFrom(Blueprint current, List<ShapeCandidate> candidates, HashSe
     }
     seen.Add(current);
 
-    // Descend into every available neighbour not yet visited on this branch
+    // Descend into every available neighbor not yet visited on this branch
     foreach (var dir in k_directions)
-        if (PeekNeighbor(current, dir, out Blueprint neighbour) && !seen.Contains(neighbour))
-            MatchFrom(neighbour, next, seen);
+        if (PeekNeighbor(current, dir, out Blueprint neighbor) && !seen.Contains(neighbor))
+            MatchFrom(neighbor, next, seen);
 }
 ```
 
@@ -143,7 +143,7 @@ The recursion stops on its own. A candidate can only survive while the walk stay
 The walk uses all six directions, up and down included, which is how the same code places the extra-tall rooms. The demo is a 2D slice of the same idea.
 
 ## Rotation Without Rotating Anything
-Each candidate carries a rotation, and the matcher translates the world into the shape's frame instead, using the inverse rotation matrix. Each cell in a candidate is translated to the world's blueprint using the following formula. 
+Each candidate carries a rotation. Rather than rotating the shape, the matcher rotates the world into the shape's frame using the inverse rotation matrix. Each cell in a candidate is translated to the world's blueprint using the following formula.
 
 :::callout
 For a blueprint at $p$, parsing from base $b$, the translated cell becomes:
@@ -152,7 +152,7 @@ $$
 $$
 :::
 
-Neighbour checks go the other way. A shape cell's right side faces $R \cdot \text{right}$ in the world, so `CheckConfigs()` compares the shape's six sides against the blueprint's six rotated sides. When a candidate wins, the room's origin is
+Neighbor checks go the other way. A shape cell's right side faces $R \cdot \text{right}$ in the world, so `CheckConfigs()` compares the shape's six sides against the blueprint's six rotated sides. When a candidate wins, the room's origin is
 
 :::callout
 For a candidate anchor $a$, starting from base $b$, the room's origin becomes:

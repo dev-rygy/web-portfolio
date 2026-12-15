@@ -39,7 +39,7 @@ features:
     significance: important
     media: /assets/images/labyrinth-images/unique_blueprints.png
     body: |
-      **Blueprints** are the backbone of the algorithm. They must exist in order for any rooms to generate. Blueprints are simply single-celled marks on a grid that tell the algorithm "a room can eventually spawn here". When the blueprints are done generating, a second pass parses the blueprints and generates rooms based on a set of rules. Think of how Rule Tiles work in game engines.
+      **Blueprints** are the backbone of the algorithm. They must exist as a polyomino in order for any rooms to generate. Blueprints are simply single-celled marks on a grid that tell the algorithm "a room can eventually spawn here". When the blueprints are done generating, a second pass parses the blueprints and recognizes "lesser" polyominos to generates rooms.
 
       ```csharp label="Blueprint"
       public class Blueprint
@@ -338,7 +338,7 @@ features:
     significance: important
     media: /assets/images/labyrinth-images/parser_thumbnail.mp4
     body: |
-      The final pass of the algorithm parses all available blueprints using a process I call **Room Sieving**. An algorithm that determines what rooms can be generated from an orientation and pattern of blueprints like a sieve separates one material from another. The system is based on a top-down recursive technique, WFC, and shape sorting.
+      The final pass of the algorithm parses all available blueprints using a process I call **Room Sieving**. An algorithm that determines what rooms can be generated from a polyomino pattern like a sieve separates one material from another. The system is based on a top-down recursive technique, WFC, and shape sorting.
 
       ### Shape Data
       **ShapeData** is an object that stores particular rules about a situation in which a room can spawn. Generated blueprint cells are checked against each possible shape; the shapes that fit the blueprint structure perfectly are chosen to be generated. By generate I mean spawning the rooms that the shapes represent, each shape having a respective list of rooms. You can think of this method as similar to the old shape sorting game that toddlers play but with a few extra steps.
@@ -347,7 +347,7 @@ features:
     size: sub
     media: ""
     body: |
-      A base blueprint is chosen as a starting point before sieving, usually the next available blueprint in a path. From this, **candidates** are chosen from ShapeData cells that are considered to be contenders to fit in that blueprint position. For a candidate to be a contender, its blueprint configuration needs to match the base blueprint's configuration. These are defined by the other cells surrounding it. All 6 directions are checked; a `DontCare` config means we do not need to worry about whether there is or isn't a blueprint in a certain direction, a `Blueprint` config means there needs to be a blueprint in that direction or it will not succeed, and a `NoBlueprint` config means there must not be a blueprint in that direction.
+      A base blueprint is chosen as a starting point before sieving, usually the next available blueprint in a path. From this, **candidates** are chosen from ShapeData cells that are considered to be contenders to fit in that blueprint position. For a candidate to be a contender, its blueprint configuration needs to match a polyomino set from the base blueprint's configuration. These are defined by the other cells surrounding it. All 6 directions are checked; a `DontCare` config means we do not need to worry about whether there is or isn't a blueprint in a certain direction, a `Blueprint` config means there needs to be a blueprint in that direction or it will not succeed, and a `NoBlueprint` config means there must not be a blueprint in that direction.
 
       ```csharp label="RoomSiever.cs"
       public class ShapeCandidate
