@@ -30,7 +30,7 @@ engine: Unity 6
 platforms:
   - PC
 relatedBlogs:        # blog file names (without .md), shown under the metrics in the Overview; leave empty to hide
-  - room-sieving-blog
+  - polyomino-decomp-blog
 
 featuresComment: "Systems that I've contributed to"
 features:
