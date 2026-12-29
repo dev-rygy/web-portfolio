@@ -52,7 +52,8 @@
   --fs-title: clamp(2rem, 1.2rem + 1.67vw, 3rem);          /* 48 — Title Text */
   --fs-cta: clamp(1.75rem, 1.1rem + 1.35vw, 2.5rem);       /* 40 — homepage CTA */
   --fs-heading: clamp(1.5rem, 1.07rem + 0.9vw, 2rem);      /* 32 — Heading Text */
-  --fs-card-title: 1.25rem;                                /* 20 — Card Title / Nav Bar Text */
+  --fs-card-title: 1.25rem;                                /* 20 — Card Title */
+  --fs-nav: 1.0625rem;                                     /* 17 — nav links (bar and phone menu) */
   --fs-body-lg: clamp(1rem, 0.9rem + 0.21vw, 1.125rem);    /* 18 — Normal Text Format */
   --fs-body: 0.9375rem;                                    /* 15 */
   --fs-small: 0.875rem;                                    /* 14 */
