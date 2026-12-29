@@ -146,7 +146,7 @@ assets/         ← images, logos, resume, generated video (published as /assets
 source-media/   ← original videos/GIFs (not published; `npm run media` converts them)
 src/
   css/          ← tokens.css (colors), base, layout, components, pages
-  js/           ← header typewriter + noise, nav, carousel, card videos, contact form
+  js/           ← header typewriter + hide on scroll, nav, carousel, card videos, contact form
   templates/    ← page templates and components (plain JS that returns HTML)
   lib/          ← content loading/validation, Markdown, helpers
 scripts/        ← build.mjs, dev.mjs, media.mjs

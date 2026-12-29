@@ -36,7 +36,7 @@
    Header — Figma "Page Header" (53:509)
    -------------------------------------------------------------------------- */
 
-/* Sticks to the top of the viewport as the page scrolls. */
+/* Sticks to the top of the viewport; js/header.js swipes it away on scroll down and back on scroll up. */
 .site-header {
   position: sticky;
   top: 0;
@@ -44,6 +44,12 @@
   background: var(--color-surface);
   border-block: 2px solid var(--color-surface);
   box-shadow: var(--shadow-header);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+
+.site-header.is-hidden {
+  transform: translateY(-100%);
+  box-shadow: none; /* the shadow reaches well below the bar, so it would still show */
 }
 
 .site-header__inner {
