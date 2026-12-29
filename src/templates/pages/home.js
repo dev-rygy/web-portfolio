@@ -26,7 +26,7 @@ function hero({ site, home }, featured) {
 </section>`;
 }
 
-/** Hero carousel — the card video of each featured project (first 6 with an .mp4 thumbnail), title typed over it. */
+/** Hero carousel — the card video of each featured project (first 6 with an .mp4 thumbnail), title shown over it. */
 function carousel(config = {}, featured) {
   const clips = featured
     .filter((project) => mediaKind(project.thumbnail) === 'video')
@@ -47,7 +47,7 @@ function carousel(config = {}, featured) {
     <video class="media__video" muted playsinline preload="metadata" poster="${first.poster}" aria-label="Project highlight reel">
       <source src="${first.src}" type="video/mp4">
     </video>
-    <p class="carousel__title paragraph-heading" aria-hidden="true"><span class="carousel__title-text">${first.title}</span><span class="carousel__cursor"></span></p>
+    <p class="carousel__title paragraph-heading" aria-hidden="true">${first.title}</p>
   </div>
   <div class="carousel__controls" role="group" aria-label="Project carousel">
     ${clips.map(
